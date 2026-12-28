@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IPOT SF — Table Companion (Party of 7)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); border-color: #10b981; }
+      50% { box-shadow: 0 0 24px 6px rgba(16, 185, 129, 0.35); border-color: #34d399; }
+    }
+    .timer-ready {
+      animation: readyPulse 1.2s infinite;
+      background-color: rgba(6, 78, 59, 0.65) !important;
+    }
+    .touch-target {
+      min-height: 44px;
+    }
+    /* Smooth collapsible details */
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details summary {
+      list-style: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Sticky Top Header with Live 15-Minute Round Cooldown Timer -->
+  <header class="sticky top-0 z-40 bg-[#0f1623]/95 backdrop-blur-md border-b border-slate-800/90 shadow-lg">
+    <div class="max-w-lg mx-auto px-3.5 pt-2.5 pb-2">
+      <!-- Title Row -->
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-amber-400 truncate">
+            IPOT SF · Table of 7 · Sun Dec 27, 7:00 PM
+          </h1>
+          <p class="text-[11px] text-slate-400 truncate">
+            Single Table · 1 QR Code (10 items / 15 min) · 4 Adults + 3 Kids
+          </p>
+        </div>
+        <span id="timerStatusPill" class="shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          Idle
+        </span>
+      </div>
+
+      <!-- Prominent 15-Min Cooldown Timer Bar -->
+      <div id="timerBox" class="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-2 flex items-center justify-between gap-2 transition-colors">
+        <div class="flex items-baseline gap-2 pl-1.5">
+          <span id="timerDisplay" class="font-mono text-2xl font-extrabold tracking-tight text-white">15:00</span>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Cooldown</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            id="timerToggleBtn"
+            onclick="toggleMainTimer()"
+            class="touch-target px-4 rounded-xl bg-gradient-to-b from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 active:scale-95 transition text-white text-xs font-bold shadow-md"
+          >
+            Start
+          </button>
+          <button
+            onclick="resetMainTimer()"
+            class="touch-target w-11 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition border border-slate-700 text-slate-200 text-base font-bold flex items-center justify-center"
+            aria-label="Reset 15-minute timer"
+            title="Reset Timer"
+          >
+            ↺
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-2 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+        <div id="timerProgress" class="h-full bg-gradient-to-r from-red-600 via-amber-500 to-emerald-400 transition-all duration-300" style="width: 100%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto w-full px-3.5 pt-4 flex-1 space-y-4">
+
+    <!-- ==================== TAB 1: ROUNDS ==================== -->
+    <section id="tab-rounds" class="tab-panel space-y-4">
+      <!-- First 5 Minutes Action Plan Banner -->
+      <div class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5">
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="text-base">⚡</span>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-amber-300">First 5 Minutes Action Plan</h2>
+        </div>
+        <ol class="list-decimal list-inside space-y-1.5 text-xs text-slate-200 leading-relaxed">
+          <li><strong>Scan QR code</strong> and submit Round 1 immediately so food arrives while broths heat up.</li>
+          <li><strong>Send one adult and one kid</strong> to the sauce bar to mix dipping bowls and grab chilled appetizers/fruit so all 7 people don't crowd the station at once.</li>
+          <li><strong>Set the 15-minute timer</strong> above to fire Round 2 as soon as cooldown resets.</li>
+        </ol>
+      </div>
+
+      <!-- Round Switcher -->
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="selectRound(1)" id="rbtn-1" class="round-btn touch-target rounded-xl text-xs font-bold bg-red-700 text-white border border-red-500 shadow">
+          Round 1<br /><span class="text-[10px] font-medium opacity-85">0:00</span>
+        </button>
+        <button onclick="selectRound(2)" id="rbtn-2" class="round-btn touch-target rounded-xl text-xs font-bold bg-slate-800/90 text-slate-300 border border-slate-700">
+          Round 2<br /><span class="text-[10px] font-medium opacity-75">0:15</span>
+        </button>
+        <button onclick="selectRound(3)" id="rbtn-3" class="round-btn touch-target rounded-xl text-xs font-bold bg-slate-800/90 text-slate-300 border border-slate-700">
+          Round 3+<br /><span class="text-[10px] font-medium opacity-75">0:30+</span>
+        </button>
+      </div>
+
+      <!-- Active Round Status & Actions -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span id="activeRoundBadge" class="text-xs font-extrabold px-3 py-1.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            0 / 10 selected
+          </span>
+          <span id="activeRoundLabel" class="text-xs text-slate-400 font-medium">Round 1</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="resetCurrentRound()" class="touch-target px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-semibold">
+            Reset
+          </button>
+          <button id="advanceRoundBtn" onclick="advanceRound()" class="touch-target px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold">
+            Next Round →
+          </button>
+        </div>
+      </div>
+
+      <!-- Round 1 List -->
+      <div id="round-1" class="round-panel space-y-2.5">
+        <h3 class="text-sm font-bold text-white px-0.5">Round 1 <span class="text-slate-400 font-normal">(0:00 — Fast Eats + KBBQ + Core Pot)</span></h3>
+        <div id="list-r1" class="space-y-2"></div>
+      </div>
+
+      <!-- Round 2 List -->
+      <div id="round-2" class="round-panel hidden space-y-2.5">
+        <h3 class="text-sm font-bold text-white px-0.5">Round 2 <span class="text-slate-400 font-normal">(0:15 — Main Wave &amp; Favorites)</span></h3>
+        <div id="list-r2" class="space-y-2"></div>
+      </div>
+
+      <!-- Round 3+ List -->
+      <div id="round-3" class="round-panel hidden space-y-2.5">
+        <h3 class="text-sm font-bold text-white px-0.5">Round 3+ <span class="text-slate-400 font-normal">(0:30+ — Top-Offs &amp; Dessert)</span></h3>
+        <div id="list-r3" class="space-y-2"></div>
+      </div>
+
+      <!-- Collapsible Original PDF 2-Table Split Reference -->
+      <details class="bg-slate-900/70 border border-slate-800 rounded-2xl overflow-hidden group">
+        <summary class="touch-target px-4 py-3 flex items-center justify-between cursor-pointer select-none">
+          <span class="text-xs font-bold text-slate-300">Original PDF 2-Table Split Reference (Extra Items)</span>
+          <span class="text-slate-400 text-sm transition-transform group-open:rotate-180">▾</span>
+        </summary>
+        <div class="px-4 pb-3.5 pt-1 text-xs text-slate-300 space-y-2 border-t border-slate-800/80 leading-relaxed">
+          <p class="text-slate-400">Extra items originally listed in the PDF guide for a 2-table (20-item/round) split, so nothing is left out:</p>
+          <ul class="list-disc list-inside space-y-1">
+            <li><strong>Green onion pancakes</strong> or <strong>salt-and-pepper calamari</strong> (Starters &amp; KBBQ)</li>
+            <li><strong>Fish / shrimp paste</strong> (Round 2 Adults' pot)</li>
+            <li><strong>Lotus root</strong> &amp; <strong>watercress</strong> (Round 2 Adults' veggies)</li>
+            <li><strong>Cross-table sharing note:</strong> Share extra grilled galbi or calamari with kids' table.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== TAB 2: BROTHS ==================== -->
+    <section id="tab-broths" class="tab-panel hidden space-y-4">
+      <!-- Recommendation Banner -->
+      <div class="bg-red-950/60 border border-red-800/70 rounded-2xl p-3.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-red-300 mb-1">Single Split Pot Setup for 7</h2>
+        <p class="text-xs text-slate-200 leading-relaxed">
+          Pair <strong>1 mild base</strong> (kids' side) + <strong>1 bold/savory base</strong> (adults' side) so everyone can mix and match from one table.
+        </p>
+      </div>
+
+      <!-- Kids' Mild Options -->
+      <div class="bg-slate-900/90 border border-sky-800/50 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-sky-400">Kids' Mild Options</h3>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300">Sip-Friendly</span>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+            <p class="font-bold text-white text-sm">Coconut Pork Bone</p>
+            <p class="text-slate-300 mt-0.5">Creamy, mild, and rich.</p>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+            <p class="font-bold text-white text-sm">Tomato</p>
+            <p class="text-slate-300 mt-0.5">Sweet-savory and great for noodles and beef.</p>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+            <p class="font-bold text-white text-sm">Miso or Original</p>
+            <p class="text-slate-300 mt-0.5">Classic mild savory bases.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adults' Bold & Savory Options -->
+      <div class="bg-slate-900/90 border border-rose-800/50 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-rose-400">Adults' Bold &amp; Savory Options</h3>
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">Bold + Savory</span>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-bold text-white text-sm">Szechuan Spicy Mala</p>
+              <span class="text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded">Cooking-Only</span>
+            </div>
+            <p class="text-slate-300 mt-0.5">Classic numbing heat for beef and tofu skin (cooking-only broth, not for drinking).</p>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+            <p class="font-bold text-white text-sm">Thai Tom Yum</p>
+            <p class="text-slate-300 mt-0.5">Bright, tangy, and spicy—ideal for seafood.</p>
+          </div>
+          <div class="bg-slate-800/70 rounded-xl p-3 border border-slate-700/60">
+            <p class="font-bold text-white text-sm">Japanese Sukiyaki or Mushroom</p>
+            <p class="text-slate-300 mt-0.5">Deep savory balance.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Do You Drink the Soup? (Etiquette) -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-amber-400">Do You Drink the Soup? (Etiquette)</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Mainly eat boiled foods dipped in sauce, though you can sip small amounts of mild broths.
+        </p>
+        <ul class="space-y-2 text-xs text-slate-200 leading-relaxed list-disc list-inside">
+          <li><strong>Sip-friendly:</strong> Coconut Pork Bone, Tomato, Miso, Mushroom.</li>
+          <li><strong>Cooking-only:</strong> Heavy, oily, or fiery bases like Szechuan Spicy Mala.</li>
+          <li><strong>Best timing &amp; noodle bowls:</strong> Ladle broth in the first 15–20 mins before it gets too salty, or pour a little mild broth over cooked noodles with green onions at the end.</li>
+          <li><strong>Skim &amp; refill:</strong> Skim foam off the top and ask servers to top off with plain stock/water when low.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: COOK ==================== -->
+    <section id="tab-cook" class="tab-panel hidden space-y-4">
+      <div class="flex items-center justify-between px-0.5">
+        <h2 class="text-sm font-bold text-white">Hot Pot Cook Times</h2>
+        <span class="text-[11px] text-amber-400 font-semibold">Tap any button to time</span>
+      </div>
+
+      <!-- Interactive Mini-Timer Cards -->
+      <div id="cookCards" class="space-y-2.5"></div>
+
+      <!-- Table Safety & Kids' Table Tips -->
+      <div class="bg-slate-900/90 border border-amber-700/40 rounded-2xl p-4 space-y-2.5">
+        <h3 class="text-sm font-bold text-amber-400">Table Safety &amp; Kids' Table Tips</h3>
+        <ul class="space-y-2 text-xs text-slate-200 leading-relaxed list-disc list-inside">
+          <li><strong>Wait for a rolling boil:</strong> Heat on high until actively bubbling, then lower to medium to prevent splashes.</li>
+          <li><strong>Separate raw vs. cooked utensils:</strong> Always use communal tongs/chopsticks for raw meat—never your personal eating chopsticks.</li>
+          <li><strong>Use wire strainer baskets:</strong> Hook strainer spoons on the pot edge for meatballs, shrimp, and mushrooms so nothing gets lost.</li>
+          <li><strong>Let hot items cool 30 sec:</strong> Meatballs and tofu trap intense heat; dip into cool sauce before biting.</li>
+          <li><strong>Watch the KBBQ grill:</strong> Flip meats every 1–2 mins and ask staff to swap grill paper if marinade chars.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SAUCES ==================== -->
+    <section id="tab-sauces" class="tab-panel hidden space-y-4">
+      <div class="bg-amber-500/10 border border-amber-500/35 rounded-2xl p-3.5 text-xs text-slate-200 leading-relaxed">
+        <strong class="text-amber-300">20+ Ingredients Sauce Bar:</strong> Mix small bowls first and keep a separate small dish of dry salt, pepper, and sesame oil on the table for dipping grilled KBBQ meats.
+      </div>
+
+      <!-- Kid-Friendly & Mild Mixes -->
+      <div class="space-y-2.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-400 px-0.5">Kid-Friendly &amp; Mild Mixes</h2>
+
+        <div class="bg-slate-900/90 border border-slate-800 border-l-4 border-l-sky-500 rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-bold text-white text-sm">1. Creamy Sesame Classic <span class="text-sky-300 text-xs font-medium">(Best All-Around)</span></p>
+          <p class="text-xs text-slate-200"><strong>Base:</strong> 2 scoops sesame paste + 1 scoop soy sauce</p>
+          <p class="text-xs text-slate-200"><strong>Boosters:</strong> 1/2 scoop hoisin or oyster sauce, pinch of sugar, chopped green onions</p>
+          <p class="text-[11px] text-sky-300 pt-0.5"><strong>Best for:</strong> Noodles, fatty beef, meatballs (skip for sesame/peanut allergies).</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 border-l-4 border-l-sky-500 rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-bold text-white text-sm">2. Sweet Soy &amp; Garlic <span class="text-sky-300 text-xs font-medium">(KBBQ Glaze)</span></p>
+          <p class="text-xs text-slate-200"><strong>Base:</strong> 2 scoops soy sauce + 1 scoop sweet chili sauce (or dash of sugar)</p>
+          <p class="text-xs text-slate-200"><strong>Boosters:</strong> Tiny spoonful minced garlic, sesame oil, toasted sesame seeds</p>
+          <p class="text-[11px] text-sky-300 pt-0.5"><strong>Best for:</strong> Pork belly, bulgogi, chicken, pot stickers.</p>
+        </div>
+      </div>
+
+      <!-- Bold & Savory Adult Mixes -->
+      <div class="space-y-2.5">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-rose-400 px-0.5">Bold &amp; Savory Adult Mixes</h2>
+
+        <div class="bg-slate-900/90 border border-slate-800 border-l-4 border-l-rose-500 rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-bold text-white text-sm">1. Savory Satay &amp; Garlic <span class="text-rose-300 text-xs font-medium">(Umami Bomb)</span></p>
+          <p class="text-xs text-slate-200"><strong>Base:</strong> 2 scoops Chinese satay (shacha) sauce + 1 scoop soy sauce</p>
+          <p class="text-xs text-slate-200"><strong>Boosters:</strong> 1 scoop each minced garlic, cilantro, green onions + splash of black vinegar</p>
+          <p class="text-[11px] text-rose-300 pt-0.5"><strong>Best for:</strong> Angus ribeye, lamb, shrimp.</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 border-l-4 border-l-rose-500 rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-bold text-white text-sm">2. Szechuan Garlic-Chili Oil</p>
+          <p class="text-xs text-slate-200"><strong>Base:</strong> 1.5 scoops chili oil (with flakes) + 1.5 scoops black vinegar + 1 scoop soy sauce</p>
+          <p class="text-xs text-slate-200"><strong>Boosters:</strong> 1 scoop minced garlic, cilantro, green onions, drizzle of sesame oil</p>
+          <p class="text-[11px] text-rose-300 pt-0.5"><strong>Best for:</strong> Cutting richness of fatty meats &amp; mala broth.</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 border-l-4 border-l-rose-500 rounded-2xl p-3.5 space-y-1.5">
+          <p class="font-bold text-white text-sm">3. Cooling Sesame Oil Dip</p>
+          <p class="text-xs text-slate-200"><strong>Mix:</strong> 2 scoops pure sesame oil + 1 scoop minced garlic, cilantro, green onions, pinch of salt</p>
+          <p class="text-[11px] text-rose-300 pt-0.5"><strong>Best for:</strong> Cooling down hot items straight from spicy mala broth.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: INFO ==================== -->
+    <section id="tab-info" class="tab-panel hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 space-y-3 text-xs leading-relaxed">
+        <div class="border-b border-slate-800 pb-2.5">
+          <h2 class="text-sm font-extrabold text-amber-400">IPOT San Francisco</h2>
+          <p class="text-slate-300 mt-0.5">1420 Irving St, San Francisco, CA 94122 · <a href="tel:4157420589" class="text-amber-300 underline underline-offset-2">(415) 742-0589</a></p>
+          <p class="text-slate-400 mt-1"><strong>Reservation:</strong> Party of 7 (4 Adults + 3 Kids: Ages 11, 12, 14) · Sunday, Dec 27 at 7:00 PM</p>
+        </div>
+
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-1">Arrival &amp; Transit</p>
+          <p class="text-slate-300">Arrive by <strong>6:50 PM</strong> (tables are typically held 10–15 mins). Street parking along Irving St, Lincoln Way, Judah St, or numbered avenues (Sunday meters are generally free; check signs). N-Judah stops 1 block away at 15th/16th Ave.</p>
+        </div>
+
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-1">Sunday Hours</p>
+          <p class="text-slate-300">Dinner runs <strong>5:00 PM–11:00 PM</strong> (last call at <strong>10:30 PM</strong> on PDF; restaurant website notes <strong>10:15 PM</strong> last call). Note: Restaurant closes between 3:00 PM and 5:00 PM.</p>
+        </div>
+
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-1">Table &amp; Time Policy</p>
+          <p class="text-slate-300">Single table for 7 (<strong>1 QR code</strong>). IPOT never kicks guests out; staff only mention a 90-minute guideline when a waitlist forms, and you can finish eating until 11:00 PM.</p>
+        </div>
+
+        <div>
+          <p class="font-bold text-white text-xs uppercase tracking-wider mb-1">Ordering Rules</p>
+          <p class="text-slate-300">AYCE includes both Hot Pot and Korean BBQ. Limit is <strong>10 items every 15 minutes per QR code</strong>. Order only what you will finish to avoid excess waste fees.</p>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-emerald-800/50 rounded-2xl p-4 space-y-2.5 text-xs leading-relaxed">
+        <h3 class="text-sm font-bold text-emerald-400">Pricing &amp; Perks</h3>
+        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+          <span class="text-slate-300">Standard rate (Dec 27)</span>
+          <span class="font-bold text-white">$37.95 / person</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+          <span class="text-slate-300">Estimated subtotal (7 guests)</span>
+          <span class="font-bold text-amber-300 text-sm">$265.65</span>
+        </div>
+        <p class="text-slate-300">
+          Holiday $39.95 rate only applies Dec 24–25 and Dec 31–Jan 1. Child rate ($18.95) is height-based (&lt;45–50 in), so ages 11–14 are billed at the regular rate. Subtotal is before tax, tip, and drinks.
+        </p>
+        <div class="bg-slate-800/70 rounded-xl p-3 space-y-1">
+          <p class="font-bold text-emerald-300">Ways to Save (Confirm with staff before paying):</p>
+          <ul class="list-disc list-inside space-y-1 text-slate-200">
+            <li>Social media share promo drops price to <strong>$35.00/person</strong></li>
+            <li><strong>15% off 1 guest</strong> for a December birthday</li>
+            <li><strong>IPOT Rewards</strong> offers 200 welcome points</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bg-red-950/50 border border-red-800/60 rounded-2xl p-3 text-center text-xs text-red-200 font-medium">
+        Always verify any food allergies with staff before ordering.
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Navigation Bar (5 Tabs, Thumb-Friendly) -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-[#0f1623]/95 backdrop-blur-md border-t border-slate-800/90 px-1 pb-[env(safe-area-inset-bottom)]">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+      <button onclick="switchTab('rounds')" id="nav-rounds" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-amber-400 font-bold">
+        <span class="text-lg leading-none">📋</span>
+        <span class="text-[10px]">Rounds</span>
+      </button>
+      <button onclick="switchTab('broths')" id="nav-broths" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <span class="text-lg leading-none">🍲</span>
+        <span class="text-[10px]">Broths</span>
+      </button>
+      <button onclick="switchTab('cook')" id="nav-cook" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <span class="text-lg leading-none">⏱️</span>
+        <span class="text-[10px]">Cook</span>
+      </button>
+      <button onclick="switchTab('sauces')" id="nav-sauces" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <span class="text-lg leading-none">🥣</span>
+        <span class="text-[10px]">Sauces</span>
+      </button>
+      <button onclick="switchTab('info')" id="nav-info" class="nav-btn touch-target flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <span class="text-lg leading-none">📍</span>
+        <span class="text-[10px]">Info</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Toast Banner for Timer Complete -->
+  <div id="toast" class="fixed top-28 left-1/2 -translate-x-1/2 z-50 hidden bg-emerald-600 text-white font-bold text-xs px-4 py-2.5 rounded-full shadow-2xl border border-emerald-400 whitespace-nowrap">
+    🔔 Cooldown Ready! Fire Next Round
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA: Single-Table Round Checklists (1 QR Code, max 10 items per round)
+    // =========================================================================
+    const ROUNDS_DATA = {
+      1: [
+        { label: 'Pot stickers', tag: 'Ready-to-Eat' },
+        { label: 'Fried chicken wings', tag: 'Ready-to-Eat' },
+        { label: 'Beef bulgogi', tag: 'KBBQ Grill — adult assists w/ tongs' },
+        { label: 'Galbi / beef short ribs or Pork belly', tag: 'KBBQ Grill' },
+        { label: 'Thin-sliced fatty beef — Order #1', tag: 'Quick Pot' },
+        { label: 'Thin-sliced fatty beef — Order #2', tag: 'Quick Pot' },
+        { label: 'Angus ribeye', tag: 'Pot Protein' },
+        { label: 'Shrimp or fish/lobster balls', tag: 'Pot Protein' },
+        { label: 'Napa cabbage / bok choy', tag: 'Veggies' },
+        { label: 'Udon or ramen noodles', tag: 'Add later so starch doesn\'t thicken broth early' }
+      ],
+      2: [
+        { label: 'Favorite KBBQ meat double-up #1', tag: 'e.g., spicy pork belly / bulgogi / galbi' },
+        { label: 'Favorite KBBQ meat double-up #2', tag: 'KBBQ Grill' },
+        { label: 'Lamb shoulder or beef tongue', tag: 'Pot Protein' },
+        { label: 'Black tiger prawns or scallops / mussels', tag: 'Seafood' },
+        { label: 'Angus ribeye (2nd wave)', tag: 'Pot Protein' },
+        { label: 'Thin-sliced fatty beef (or extra favorite protein)', tag: 'Pot Protein' },
+        { label: 'Quail eggs & corn', tag: 'Sides' },
+        { label: 'Enoki mushrooms or fried tofu skin', tag: 'Dense Veggies & Tofu' },
+        { label: 'Biang biang noodles', tag: 'Fresh Noodles' },
+        { label: 'Fried buns with condensed milk', tag: 'Sweet / Snack' }
+      ],
+      3: [
+        { label: 'Small Top-Offs (4–6 total items)', tag: 'Favorite meats & noodles — no leftovers' },
+        { label: 'Brown sugar rice cakes (ci ba)', tag: 'Order via QR code' },
+        { label: 'Ice cream & fruit', tag: 'From self-serve station' }
+      ]
+    };
+
+    const COOK_DATA = [
+      { id: 'meats', name: 'Thin-Sliced Meats', range: '10–20 sec', secs: 15, desc: 'Fatty beef, Angus ribeye, lamb, beef tongue. Swish back and forth until no pink remains; remove right away so meat stays tender.', color: 'bg-red-700' },
+      { id: 'greens', name: 'Leafy Greens', range: '30–60 sec', secs: 45, desc: 'Napa cabbage, bok choy, watercress. Stems turn tender-crisp and leaves turn bright green.', color: 'bg-emerald-700' },
+      { id: 'seafood', name: 'Seafood', range: '2–4 min', secs: 180, desc: 'Shrimp, scallops, mussels, calamari. Shrimp curls into a pink "C" shape; scallops turn opaque white.', color: 'bg-sky-700' },
+      { id: 'noodles', name: 'Fresh Noodles', range: '2–4 min', secs: 180, desc: 'Biang biang, udon, ramen. Add near the end of the meal so starch doesn\'t thicken the broth early.', color: 'bg-amber-700' },
+      { id: 'dense', name: 'Dense Veggies & Tofu', range: '3–5 min', secs: 240, desc: 'Enoki mushrooms, lotus root, corn, fried tofu skin. Mushrooms soften; lotus root stays slightly crunchy; tofu skin absorbs broth.', color: 'bg-teal-700' },
+      { id: 'balls', name: 'Meatballs & Pastes', range: '4–6 min', secs: 300, desc: 'Fish/lobster balls, shrimp paste, quail eggs. Balls swell slightly and float to the surface when cooked through.', color: 'bg-purple-700' }
+    ];
+
+    let activeRound = 1;
+
+    // =========================================================================
+    // AUDIO ALERT (Web Audio API — zero external dependencies)
+    // =========================================================================
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [880, 1174.66, 1318.51];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.18, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+        });
+      } catch (e) {
+        // Ignore if audio is blocked
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3500);
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-amber-400', 'font-bold');
+        btn.classList.add('text-slate-400');
+      });
+      const activeBtn = document.getElementById('nav-' + tab);
+      activeBtn.classList.add('text-amber-400', 'font-bold');
+      activeBtn.classList.remove('text-slate-400');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // ROUND CHECKLISTS & COUNTERS
+    // =========================================================================
+    function renderRounds() {
+      [1, 2, 3].forEach(num => {
+        const container = document.getElementById('list-r' + num);
+        container.innerHTML = '';
+        ROUNDS_DATA[num].forEach((item, idx) => {
+          const id = `r${num}-item-${idx}`;
+          const label = document.createElement('label');
+          label.className = 'touch-target flex items-center gap-3 bg-slate-900/90 border border-slate-800 hover:border-slate-700 rounded-xl px-3.5 py-2.5 cursor-pointer active:scale-[0.99] transition';
+          label.innerHTML = `
+            <input type="checkbox" data-round="${num}" onchange="updateRoundBadge()" class="w-5 h-5 rounded accent-amber-500 shrink-0" id="${id}" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-medium text-slate-100 leading-snug">${item.label}</div>
+              <div class="text-[11px] text-slate-400 leading-snug">${item.tag}</div>
+            </div>
+          `;
+          container.appendChild(label);
+        });
+      });
+      updateRoundBadge();
+    }
+
+    function selectRound(num) {
+      activeRound = num;
+      document.querySelectorAll('.round-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('round-' + num).classList.remove('hidden');
+
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById('rbtn-' + n);
+        if (n === num) {
+          btn.className = 'round-btn touch-target rounded-xl text-xs font-bold bg-red-700 text-white border border-red-500 shadow';
+        } else {
+          btn.className = 'round-btn touch-target rounded-xl text-xs font-bold bg-slate-800/90 text-slate-300 border border-slate-700';
+        }
+      });
+
+      const advBtn = document.getElementById('advanceRoundBtn');
+      advBtn.textContent = num < 3 ? 'Next Round →' : 'Back to R1';
+      updateRoundBadge();
+    }
+
+    function updateRoundBadge() {
+      const checked = document.querySelectorAll(`input[data-round="${activeRound}"]:checked`).length;
+      const max = activeRound === 3 ? ROUNDS_DATA[3].length : 10;
+      const badge = document.getElementById('activeRoundBadge');
+      const label = document.getElementById('activeRoundLabel');
+      badge.textContent = `${checked} / ${max} selected`;
+      label.textContent = activeRound === 3 ? 'Round 3+' : `Round ${activeRound}`;
+    }
+
+    function resetCurrentRound() {
+      document.querySelectorAll(`input[data-round="${activeRound}"]`).forEach(cb => {
+        cb.checked = false;
+      });
+      updateRoundBadge();
+    }
+
+    function advanceRound() {
+      const next = activeRound < 3 ? activeRound + 1 : 1;
+      selectRound(next);
+    }
+
+    // =========================================================================
+    // MAIN 15-MINUTE COOLDOWN TIMER
+    // =========================================================================
+    const TOTAL_SECS = 15 * 60;
+    let timeLeft = TOTAL_SECS;
+    let mainTimerId = null;
+
+    function formatMMSS(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateMainTimerUI() {
+      const display = document.getElementById('timerDisplay');
+      const progress = document.getElementById('timerProgress');
+      display.textContent = timeLeft <= 0 ? '00:00' : formatMMSS(timeLeft);
+      const pct = Math.max(0, Math.min(100, (timeLeft / TOTAL_SECS) * 100));
+      progress.style.width = pct + '%';
+    }
+
+    function toggleMainTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      const pill = document.getElementById('timerStatusPill');
+      const box = document.getElementById('timerBox');
+
+      if (mainTimerId) {
+        clearInterval(mainTimerId);
+        mainTimerId = null;
+        btn.textContent = 'Resume';
+        pill.textContent = 'Paused';
+        pill.className = 'shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        return;
+      }
+
+      if (timeLeft <= 0) {
+        timeLeft = TOTAL_SECS;
+        box.classList.remove('timer-ready');
+      }
+
+      btn.textContent = 'Pause';
+      pill.textContent = 'Running';
+      pill.className = 'shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-500/40';
+
+      mainTimerId = setInterval(() => {
+        timeLeft--;
+        updateMainTimerUI();
+        if (timeLeft <= 0) {
+          clearInterval(mainTimerId);
+          mainTimerId = null;
+          btn.textContent = 'Restart';
+          pill.textContent = 'READY!';
+          pill.className = 'shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400';
+          box.classList.add('timer-ready');
+          playChime();
+          showToast('🔔 15-Min Cooldown Done! Fire Next Round');
+        }
+      }, 1000);
+    }
+
+    function resetMainTimer() {
+      if (mainTimerId) {
+        clearInterval(mainTimerId);
+        mainTimerId = null;
+      }
+      timeLeft = TOTAL_SECS;
+      updateMainTimerUI();
+      document.getElementById('timerToggleBtn').textContent = 'Start';
+      const pill = document.getElementById('timerStatusPill');
+      pill.textContent = 'Idle';
+      pill.className = 'shrink-0 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+      document.getElementById('timerBox').classList.remove('timer-ready');
+    }
+
+    // =========================================================================
+    // MINI COOK TIMERS
+    // =========================================================================
+    const miniTimers = {};
+
+    function renderCookCards() {
+      const container = document.getElementById('cookCards');
+      container.innerHTML = '';
+      COOK_DATA.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between gap-3';
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <p class="font-bold text-white text-sm">${item.name}</p>
+              <span class="text-[10px] font-bold text-white px-2 py-0.5 rounded-md ${item.color}">${item.range}</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
+          </div>
+          <button
+            id="mini-btn-${item.id}"
+            onclick="toggleMiniTimer('${item.id}', ${item.secs}, '${item.name}')"
+            class="touch-target shrink-0 w-20 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-mono text-xs font-bold flex flex-col items-center justify-center active:scale-95 transition"
+          >
+            <span id="mini-time-${item.id}">${formatMMSS(item.secs)}</span>
+            <span id="mini-lbl-${item.id}" class="text-[9px] font-sans uppercase tracking-wider text-slate-400">Start</span>
+          </button>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleMiniTimer(id, defaultSecs, name) {
+      const btn = document.getElementById('mini-btn-' + id);
+      const timeEl = document.getElementById('mini-time-' + id);
+      const lblEl = document.getElementById('mini-lbl-' + id);
+
+      if (miniTimers[id] && miniTimers[id].interval) {
+        clearInterval(miniTimers[id].interval);
+        miniTimers[id].interval = null;
+        timeEl.textContent = formatMMSS(defaultSecs);
+        lblEl.textContent = 'Start';
+        btn.classList.remove('border-emerald-500', 'bg-emerald-950/60', 'text-emerald-300');
+        btn.classList.add('border-slate-700', 'bg-slate-800', 'text-amber-300');
+        return;
+      }
+
+      miniTimers[id] = { left: defaultSecs, interval: null };
+      lblEl.textContent = 'Stop';
+      btn.classList.remove('border-slate-700', 'bg-slate-800', 'text-amber-300');
+      btn.classList.add('border-amber-500', 'bg-amber-950/40', 'text-amber-200');
+
+      miniTimers[id].interval = setInterval(() => {
+        miniTimers[id].left--;
+        timeEl.textContent = formatMMSS(miniTimers[id].left);
+        if (miniTimers[id].left <= 0) {
+          clearInterval(miniTimers[id].interval);
+          miniTimers[id].interval = null;
+          timeEl.textContent = 'DONE!';
+          lblEl.textContent = 'Reset';
+          btn.classList.remove('border-amber-500', 'bg-amber-950/40', 'text-amber-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-950/60', 'text-emerald-300');
+          playChime();
+          showToast(`🥢 ${name} ready to pull!`);
+        }
+      }, 1000);
+    }
+
+    // Initialize
+    renderRounds();
+    renderCookCards();
+    updateMainTimerUI();
+  </script>
+</body>
+</html>
